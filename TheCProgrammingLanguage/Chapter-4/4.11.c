@@ -97,7 +97,8 @@ double pop(void) {
 
 /* Read the next operator or numeric operand */
 int get_next_operator(char output_buffer[]) {
-  int index, current_char, next_char;
+  int index;
+  static int current_char;
 
   /* Skip spaces and tabs */
   while ((output_buffer[0] = current_char = get_char()) == ' ' ||
@@ -107,22 +108,11 @@ int get_next_operator(char output_buffer[]) {
   output_buffer[1] = '\0';
 
   /* Return immediately if it is not a number */
-  if (!isdigit(current_char) && current_char != '.' && current_char != '-') {
+  if (!isdigit(current_char) && current_char != '.') {
     return current_char;
   }
 
   index = 0;
-
-  if (current_char == '-') {
-    if (isdigit(next_char = get_char()) || next_char == '.') {
-      output_buffer[++index] = current_char = next_char;
-    } else {
-      if (next_char != EOF) {
-        unget_char(next_char);
-      }
-      return '-';
-    }
-  }
 
   /* Collect integer part */
   if (isdigit(current_char)) {
@@ -137,11 +127,6 @@ int get_next_operator(char output_buffer[]) {
   }
 
   output_buffer[index] = '\0';
-
-  /* Push back the extra character read after the number */
-  if (current_char != EOF) {
-    unget_char(current_char);
-  }
 
   return NUMBER_TOKEN;
 }
